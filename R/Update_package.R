@@ -1,20 +1,24 @@
 update_Baan <- function(commit_msg = "Update package") {
-  # Laad packages
+  # Laad benodigde packages
   library(devtools)
   library(usethis)
 
-  # 1️⃣ Documentatie genereren
+  # 0️⃣ Automatisch patch-versie verhogen (0.1.0 → 0.1.1)
+  usethis::use_version("patch")  # opties: "patch", "minor", "major"
+
+  # 1️⃣ Documentatie genereren (man/ en NAMESPACE)
   document()
 
-  # 2️⃣ Alle wijzigingen toevoegen
+  # 2️⃣ Voeg alle gewijzigde bestanden toe
   system("git add -A")
 
-  # 3️⃣ Commit met bericht
+  # 3️⃣ Commit met opgegeven bericht
   system(paste0('git commit -m "', commit_msg, '"'))
 
   # 4️⃣ Push naar GitHub
-  # Let op: als je HTTPS gebruikt met PAT, sla je credential helper op
   system("git push origin main")
 
-  message("✅ Package updated locally and pushed to GitHub")
+  # 5️⃣ Haal nieuwe versie op en bericht tonen
+  new_version <- packageDescription("Baan")$Version
+  message("✅ Package updated, pushed to GitHub, new version: ", new_version)
 }
