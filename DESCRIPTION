@@ -1,7 +1,7 @@
 Package: Baan
 Type: Package
 Title: Various Statistical Utilities 
-Version: 0.1.4
+Version: 0.1.1
 Authors@R: c(
     person(
       "Job", "Oussoren",
@@ -9,7 +9,7 @@ Authors@R: c(
       role = c("aut", "cre")
     )
   )
-Description: More about what it does (maybe more than one line).
+Description: This package provides various statistical utilities.
     Continuation lines should be indented.
 License: What license is it under?
 Encoding: UTF-8
