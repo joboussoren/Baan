@@ -1,51 +1,61 @@
-#' Compute Odds Ratios and Logit Coefficients (with Confidence Intervals)
+#' Compute logit coefficients, odds ratios, and confidence intervals
 #'
-#' @param model A binomial glm with logit link.
-#' @param level Confidence level for CI.
+#' @description
+#' Calculates logit-scale estimates and odds ratios from a logistic regression
+#' model fitted using glm(..., family = binomial), with confidence intervals
+#' computed using either profile likelihood ("profile") or Wald method ("wald").
 #'
-#' @return A clean table with logit + odds ratio coefficients and CI.
+#' @param model A glm model with binomial family.
+#' @param method Character string specifying CI method.
+#'   Defaults to "profile". Options: "profile", "wald".
+#' @param level Confidence level (default = 0.95).
+#'
+#' @return A data frame with estimates on logit and odds scales.
 #' @export
-coef_odds <- function(model, level = 0.95) {
+#'
+#' @examples
+#' mod <- glm(am ~ hp, data = mtcars, family = binomial)
+#' coef_odds(mod, method = "profile")
+coef_odds <- function(model, method = "profile", level = 0.95) {
 
-  # Checks
-  if (!inherits(model, "glm")) stop("model must be glm")
-  fam <- family(model)
-  if (fam$family != "binomial" || fam$link != "logit") {
-    stop("model must be a binomial glm with a logit link.")
+  # Validate method
+  method <- match.arg(method, c("profile", "wald"))
+
+  # Check model type
+  if (!inherits(model, "glm") || family(model)$family != "binomial") {
+    stop("coef_odds() requires a logistic regression glm() model with family = binomial.")
   }
 
-  # Critical value
-  alpha <- 1 - level
-  z <- qnorm(1 - alpha/2)
+  # Extract core items
+  coefs <- coef(model)
+  se <- sqrt(diag(vcov(model)))
+  z_value <- qnorm(1 - (1 - level) / 2)
 
-  # Extract needed values
-  summ  <- summary(model)$coefficients
-  coefs <- summ[, "Estimate"]
-  ses   <- summ[, "Std. Error"]
+  # Compute confidence intervals
+  if (method == "wald") {
+    lower <- coefs - z_value * se
+    upper <- coefs + z_value * se
 
-  # Logit CI
-  logit_lower <- coefs - z * ses
-  logit_upper <- coefs + z * ses
+  } else if (method == "profile") {
+    suppressMessages({
+      conf <- confint(model, level = level)
+    })
+    lower <- conf[, 1]
+    upper <- conf[, 2]
+  }
 
-  # Odds + CI
-  odds        <- exp(coefs)
-  odds_lower  <- exp(logit_lower)
-  odds_upper  <- exp(logit_upper)
-
-  # Build table with clean multi-level-style column names
-  results <- data.frame(
-    Parameter        = names(coefs),
-
-    Logit_Estimate   = coefs,
-    Logit_Lower      = logit_lower,
-    Logit_Upper      = logit_upper,
-
-    Odds_Estimate    = odds,
-    Odds_Lower       = odds_lower,
-    Odds_Upper       = odds_upper,
-
+  # Output table
+  out <- data.frame(
+    Term          = names(coefs),
+    Logit         = coefs,
+    Logit_Lower   = lower,
+    Logit_Upper   = upper,
+    Odds          = exp(coefs),
+    Odds_Lower    = exp(lower),
+    Odds_Upper    = exp(upper),
+    Method        = method,
     row.names = NULL
   )
 
-  return(results)
+  return(out)
 }
