@@ -1,11 +1,11 @@
 Package: Baan
 Type: Package
-Title: What the Package Does (Title Case)
-Version: 0.1.0
+Title: Various Statistical Utilities 
+Version: 0.1.1
 Authors@R: c(
     person(
-      "Jane", "Doe",
-      email = "jane@example.com",
+      "Job", "Oussoren",
+      email = "j.oussoren@student.uva.nl",
       role = c("aut", "cre")
     )
   )
@@ -16,3 +16,4 @@ Encoding: UTF-8
 LazyData: true
 URL: https://github.com/joboussoren/Baan
 BugReports: https://github.com/joboussoren/Baan/issues
+RoxygenNote: 7.3.3.9000
