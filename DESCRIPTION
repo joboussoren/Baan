@@ -5,7 +5,7 @@ Version: 0.1.1
 Authors@R: c(
     person(
       "Job", "Oussoren",
-      email = "j.oussoren@student.uva.nl",
+      email = "job.oussoren@student.uva.nl",
       role = c("aut", "cre")
     )
   )
