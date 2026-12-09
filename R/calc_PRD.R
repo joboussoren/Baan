@@ -1,21 +1,21 @@
 #' Calculate Proportion Reduction in Deviance (PRD) for logistic regression
 #'
-#' This function calculates PRD between a null model (mod0) and a
-#' model with predictors (modA) for GLM logistic regression,
+#' This function calculates PRD between a compact model (modC) and an
+#' augmented model (modA) for GLM logistic regression,
 #' and returns it as a percentage.
 #'
 #' PRD = (Deviance_model / Residual Deviance_null) * 100
 #'
-#' @param mod0 A fitted null glm() model (intercept only) with family=binomial.
-#' @param modA A fitted glm() model with predictors, also family=binomial.
+#' @param modC A fitted compact model with family=binomial.
+#' @param modA A fitted augmented model with, also family=binomial.
+#' modC should be tested in modA
 #'
 #' @return A numeric value: PRD percentage (0-100%).
 #'
 #' @examples
-#' data <- bdat  # your dataset
-#' mod0 <- glm(COL ~ 1, data = data, family = binomial)
-#' mod.sex <- glm(COL ~ MALE, data = data, family = binomial)
-#' calc_PRD(mod0, mod.sex)
+#' modC <- glm(am ~ 1, data = mtcars, family = binomial)
+#' modA <- glm(am ~ hp, data = mtcars, family = binomial)
+#' calc_PRD(modC, modA)
 #'
 #' @export
 calc_PRD <- function(mod0, modA) {
